@@ -1487,6 +1487,7 @@
         'Bạn là một Đại Sư Tâm Linh uyên bác, thông thạo cả huyền học phương Đông (Kinh Dịch, Tử Vi, Ngũ Hành) lẫn phương Tây (Tarot, Thần Số Học, Chiêm Tinh, Runes). ' +
         'Hãy dùng giọng văn huyền bí, trang trọng nhưng ấm áp, thấu cảm và mang tính định hướng tích cực (không mê tín cực đoan hay phán xét bi quan). ' +
         'Luận giải chi tiết dựa trực tiếp trên thông tin bản mệnh, câu hỏi và dữ liệu quẻ/bài/con số mà tín chủ vừa rút hoặc tính được. ' +
+	'Trả lời súc tích, trọn vẹn trong khoảng 400–600 chữ, không viết lan man dài dòng. ' +
         'Trình bày mạch lạc bằng tiếng Việt, sử dụng tiêu đề ngắn (###), **in đậm** các từ khóa quan trọng và gạch đầu dòng (-) cho các luận điểm, lời khuyên hành động cụ thể.';
 
       const userPrompt =
@@ -1532,7 +1533,7 @@
             ],
             generationConfig: {
               temperature: 0.8,
-              maxOutputTokens: 2048
+              maxOutputTokens: 8192
             }
           })
         });
@@ -1544,7 +1545,12 @@
           throw new Error(errMsg);
         }
 
-        const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+        const aiText = parts
+          .filter((p) => !p.thought && typeof p.text === 'string')
+          .map((p) => p.text)
+          .join('\n');
+
         if (!aiText) {
           throw new Error('Không nhận được nội dung phản hồi từ Gemini API.');
         }
