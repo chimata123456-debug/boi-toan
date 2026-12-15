@@ -1532,8 +1532,7 @@
               }
             ],
             generationConfig: {
-              temperature: 0.8,
-              maxOutputTokens: 8192
+              temperature: 0.8
             }
           })
         });
@@ -1555,6 +1554,12 @@
           throw new Error('Không nhận được nội dung phản hồi từ Gemini API.');
         }
 
+        const finishReason = data?.candidates?.[0]?.finishReason;
+        const warningNote =
+          finishReason && finishReason !== 'STOP'
+            ? `\n\n*(API dừng giữa chừng — Lý do: ${finishReason})*`
+            : '';
+
         responseBox.innerHTML = `
           <div class="space-y-2">
             <div class="mb-4 flex items-center justify-between border-b border-gold-500/20 pb-3">
@@ -1566,7 +1571,7 @@
               </span>
             </div>
             <div class="prose-mystic text-sm">
-              ${formatMysticMarkdown(aiText)}
+              ${formatMysticMarkdown(aiText + warningNote)}
             </div>
           </div>
         `;
