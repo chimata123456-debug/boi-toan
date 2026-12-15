@@ -176,9 +176,9 @@
           id="gemini-model"
           class="rounded-lg border border-purple-400/20 bg-void/90 px-2.5 py-1.5 text-xs text-gold-300 transition focus:border-gold-400 focus:outline-none"
         >
-          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
           <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
         </select>
 
         <button
@@ -1333,7 +1333,7 @@
       const status = document.getElementById('api-key-status');
 
       const apiKey = keyInput ? keyInput.value.trim() : '';
-      const model = modelSelect ? modelSelect.value : 'gemini-2.5-flash';
+      const model = modelSelect ? modelSelect.value : 'gemini-3.5-flash-lite';
 
       if (apiKey) {
         localStorage.setItem('gemini_api_key', apiKey);
@@ -1439,7 +1439,7 @@
       const model =
         document.getElementById('gemini-model')?.value ||
         localStorage.getItem('gemini_model') ||
-        'gemini-2.5-flash';
+        'gemini-3.5-flash-lite';
 
       const userName = document.getElementById('user-name')?.value.trim() || 'Tín chủ ẩn danh';
       const userDob = document.getElementById('user-dob')?.value || 'Chưa cung cấp';
