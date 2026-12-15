@@ -1451,8 +1451,7 @@
         responseBox.innerHTML = `
           <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-center text-amber-200">
             Vui lòng nhập <strong>Gemini API Key</strong> ở góc trên cùng bên phải và nhấn <strong>Lưu</strong> trước khi thỉnh giải.
-          </div>
-        `;
+          </div>`;
         return;
       }
 
@@ -1460,8 +1459,7 @@
         responseBox.innerHTML = `
           <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-center text-amber-200">
             Xin hãy nhập <strong>Câu hỏi hoặc tâm tư</strong> của bạn ở mục Hồ Sơ Tín Chủ để Thầy AI có thể luận giải đúng trọng tâm.
-          </div>
-        `;
+          </div>`;
         return;
       }
 
@@ -1469,8 +1467,7 @@
         responseBox.innerHTML = `
           <div class="rounded-xl border border-amber-400/40 bg-amber-500/10 p-4 text-center text-amber-200">
             Bạn chưa thực hiện thao tác rút bài / gieo quẻ / tính toán cho hệ tâm linh hiện tại. Hãy bấm nút tương tác ở khung phía trên trước nhé.
-          </div>
-        `;
+          </div>`;
         return;
       }
 
@@ -1483,12 +1480,13 @@
         'runes': 'Cổ Ngữ Bắc Âu (Elder Futhark Runes)'
       };
 
+      const selectedLabel = systemLabels[currentSystem] || currentSystem;
+
       const systemInstructionText =
-        'Bạn là một Đại Sư Tâm Linh uyên bác, thông thạo cả huyền học phương Đông (Kinh Dịch, Tử Vi, Ngũ Hành) lẫn phương Tây (Tarot, Thần Số Học, Chiêm Tinh, Runes). ' +
-        'Hãy dùng giọng văn huyền bí, trang trọng nhưng ấm áp, thấu cảm và mang tính định hướng tích cực (không mê tín cực đoan hay phán xét bi quan). ' +
-        'Luận giải chi tiết dựa trực tiếp trên thông tin bản mệnh, câu hỏi và dữ liệu quẻ/bài/con số mà tín chủ vừa rút hoặc tính được. ' +
-	'Trả lời súc tích, trọn vẹn trong khoảng 400–600 chữ, không viết lan man dài dòng. ' +
-        'Trình bày mạch lạc bằng tiếng Việt, sử dụng tiêu đề ngắn (###), **in đậm** các từ khóa quan trọng và gạch đầu dòng (-) cho các luận điểm, lời khuyên hành động cụ thể.';
+        `Bạn là một Đại Sư chuyên sâu về bộ môn ${selectedLabel}. ` +
+        `QUY TẮC BẮT BUỘC: Chỉ luận giải thuần túy dựa trên kiến thức của ${selectedLabel} và kết quả vừa rút/gieo được. ` +
+        `TUYỆT ĐỐI KHÔNG tự ý trộn lẫn các hệ khác (đang xem Kinh Dịch hoặc Tử Vi thì KHÔNG nhắc tới Cung Hoàng Đạo hay Tarot; đang xem Tarot thì KHÔNG nhắc tới Kinh Dịch hay Tử Vi). ` +
+        `Giọng văn trang trọng, thấu cảm, định hướng tích cực. Trình bày súc tích, trọn vẹn trong khoảng 350-500 chữ bằng tiếng Việt, dùng tiêu đề ###, **in đậm** từ khóa và gạch đầu dòng (-).`;
 
       const userPrompt =
         `HỒ SƠ TÍN CHỦ:\n` +
@@ -1496,12 +1494,10 @@
         `- Ngày sinh: ${userDob}\n` +
         `- Giờ sinh: ${userTime}\n` +
         `- Giới tính: ${userGender}\n\n` +
-        `HỆ TÂM LINH ĐANG XEM: ${systemLabels[currentSystem] || currentSystem}\n` +
+        `BỘ MÔN ĐANG XEM: ${selectedLabel}\n` +
         `KẾT QUẢ VỪA RÚT / TÍNH ĐƯỢC:\n${currentDivinationResult}\n\n` +
-        `CÂU HỎI / TÂM TƯ CỦA TÍN CHỦ:\n"${userQuestion}"\n\n` +
-        `Xin Đại Sư hãy luận giải thấu đáo điềm báo, phân tích năng lượng hiện tại và đưa ra lời khuyên thiết thực.`;
+        `CÂU HỎI / TÂM TƯ:\n"${userQuestion}"`;
 
-      // Hiệu ứng đang tải (Loading)
       if (consultBtn) consultBtn.disabled = true;
       responseBox.innerHTML = `
         <div class="flex flex-col items-center justify-center space-y-3 py-8 text-center">
@@ -1510,41 +1506,27 @@
             Thầy AI đang tĩnh tâm chiêm nghiệm và kết nối thiên cơ...
           </p>
           <p class="text-xs text-purple-200/60">Đang sử dụng mô hình ${model}</p>
-        </div>
-      `;
+        </div>`;
 
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const response = await fetch(endpoint, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: systemInstructionText }]
-            },
-            contents: [
-              {
-                role: 'user',
-                parts: [{ text: userPrompt }]
-              }
-            ],
-            generationConfig: {
-              temperature: 0.8
-            }
+            systemInstruction: { parts: [{ text: systemInstructionText }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.75 }
           })
         });
 
         const data = await response.json();
-
         if (!response.ok) {
-          const errMsg = data?.error?.message || `Lỗi HTTP ${response.status}`;
-          throw new Error(errMsg);
+          throw new Error(data?.error?.message || `Lỗi HTTP ${response.status}`);
         }
 
-                const parts = data?.candidates?.[0]?.content?.parts || [];
+        const parts = data?.candidates?.[0]?.content?.parts || [];
         const aiText = parts
           .filter((p) => !p.thought && typeof p.text === 'string')
           .map((p) => p.text)
@@ -1554,9 +1536,9 @@
           throw new Error('Không nhận được nội dung phản hồi từ Gemini API.');
         }
 
-        const finishReason = data?.candidates?.[0]?.finishReason;
+        const finishReason = data?.candidates?.[0]?.finishReason || 'UNKNOWN';
         const warningNote =
-          finishReason && finishReason !== 'STOP'
+          finishReason !== 'STOP'
             ? `\n\n*(API dừng giữa chừng — Lý do: ${finishReason})*`
             : '';
 
@@ -1567,22 +1549,19 @@
                 &#10022; Lời Phán Từ Đại Sư AI
               </span>
               <span class="text-[11px] uppercase tracking-wider text-purple-200/60">
-                ${systemLabels[currentSystem] || currentSystem}
+                ${selectedLabel}
               </span>
             </div>
             <div class="prose-mystic text-sm">
               ${formatMysticMarkdown(aiText + warningNote)}
             </div>
-          </div>
-        `;
+          </div>`;
       } catch (error) {
         responseBox.innerHTML = `
           <div class="rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-sm text-rose-200">
             <p class="font-semibold">Không thể kết nối tới Thầy AI:</p>
             <p class="mt-1 text-xs text-rose-200/80">${error.message}</p>
-            <p class="mt-2 text-xs text-purple-200/70">Vui lòng kiểm tra lại Gemini API Key, tên model hoặc kết nối mạng của bạn.</p>
-          </div>
-        `;
+          </div>`;
       } finally {
         if (consultBtn) consultBtn.disabled = false;
       }
